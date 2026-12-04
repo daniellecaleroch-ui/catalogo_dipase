@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
-<script>window.CFG={"wa": "", "precios": true, "generado": "4 dic 2026", "log": "https://script.google.com/macros/s/AKfycbwb49iW7QVSlEWOsAwVnG1GGSyJDYaKpa9lVD55cAHUf-1elBXQZwtrcir2JKn23HJn/exec"};window.CATALOGO=null;window.APLICACIONES=null;</script>
+<script>window.CFG={"wa": "", "precios": true, "iva": 0.15, "generado": "4 dic 2026", "log": "https://script.google.com/macros/s/AKfycbwb49iW7QVSlEWOsAwVnG1GGSyJDYaKpa9lVD55cAHUf-1elBXQZwtrcir2JKn23HJn/exec"};window.CATALOGO=null;window.APLICACIONES=null;</script>
 <style>
 /* VOICE: mostrador de repuestos: directo, rápido, sin adornos.
    IDEA: la nota de pedido del mostrador: lista de precios impresa con el talonario que suma abajo.
@@ -72,7 +72,6 @@ button,input,select,textarea{font:inherit;color:inherit}
       <button class="chip" data-f="todo" aria-pressed="true">Todo</button>
       <button class="chip" data-f="nuevo" aria-pressed="false">Nuevos</button>
       <button class="chip" data-f="llega" aria-pressed="false">Por llegar</button>
-      <button class="chip" data-f="pocas" aria-pressed="false">Últimas unidades</button>
       <button class="chip" data-f="pedido" aria-pressed="false">En mi pedido<b id="cped"></b></button>
     </div>
     <select id="marca" aria-label="Marca"><option value="">Todas las marcas</option></select>
@@ -100,6 +99,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .cd .st{margin-top:8px;width:100%;justify-content:space-between}.cd .st input{flex:1}
 .cd .warn{text-align:left;font-size:12px}
 #list .empty{grid-column:1/-1}
+.iva{margin:5px 0 0;font-size:11.5px;color:var(--red);text-align:center;font-weight:500}.di .iva{text-align:left}
 @media (max-width:600px){#list{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.cb{padding:8px 10px 10px}.cd .d{font-size:16px}.cd .pr{font-size:17px}.pa{flex-direction:column;align-items:flex-start;gap:2px}.cd .av{text-align:left;max-width:none}.cd .a{display:none}}
 .it{display:grid;grid-template-columns:60px minmax(0,1fr) auto;grid-template-areas:"t i b";gap:6px 14px;align-items:center;padding:14px 8px;border-bottom:1px solid var(--line);border-radius:4px}
 .it.on{background:var(--pale);box-shadow:inset 4px 0 0 var(--blue2)}
@@ -361,7 +361,10 @@ const list = $("#list"), count = $("#count");
 const avail = it => it.l ? `<div class="av ll">Por llegar · ${esc(it.l)}</div>`
   : it.s != null ? `<div class="av po">${it.s > 0 ? "Últimas " + it.s + " u." : "Agotado"}</div>`
   : `<div class="av ok">Disponible</div>`;
-const price = it => CFG.precios ? `<div class="pr">${it.p > 0 ? money(it.p) : "Consultar"}<small>PVP</small></div>` : "";
+const IVA = typeof CFG.iva === "number" ? CFG.iva : 0.15;
+const pv = it => Math.round(it.p * (1 + IVA) * 100) / 100;          // precio con IVA
+const price = it => CFG.precios ? `<div class="pr">${it.p > 0 ? money(pv(it)) : "Consultar"}</div>` : "";
+const ivaNota = () => CFG.precios ? '<p class="iva">Precios incluyen IVA</p>' : "";
 const stepper = (r, q) => `<div class="st"><button data-a="-" aria-label="Quitar uno" ${q ? "" : "disabled"}>−</button><input data-a="q" type="number" inputmode="numeric" min="0" value="${q || ""}" placeholder="0" aria-label="Cantidad ${esc(r)}"><button data-a="+" aria-label="Agregar uno">+</button></div>`;
 const warn = (it, q) => it.s != null && q > it.s ? `<div class="warn">Pides ${q} y quedan ${it.s}: DIPASE te confirma lo disponible.</div>` : "";
 
@@ -376,7 +379,7 @@ const row = it => {
   <button class="ph" data-open aria-label="Ver ${esc(it.d)}">${foto(it)}${it.n ? '<span class="nv">NUEVO</span>' : ""}</button>
   <div class="cb"><p class="d" data-open>${esc(it.d)}</p><p class="a">${esc(it.a)}</p><div class="rf">${esc(it.r)} <span>· ${esc(it.m)}</span></div>${ohTxt(it)}${fb}
   <div class="pa">${price(it)}${avail(it)}</div>
-  ${q ? stepper(it.r, q) : `<button class="add" data-a="+">Agregar</button>`}${warn(it, q)}</div></li>`;
+  ${q ? stepper(it.r, q) : `<button class="add" data-a="+">Agregar</button>`}${ivaNota()}${warn(it, q)}</div></li>`;
 };
 
 const fOK = it => st.f === "todo" || (st.f === "nuevo" && it.n) || (st.f === "llega" && it.l) || (st.f === "pocas" && it.s != null) || (st.f === "pedido" && cart[it.r]);
@@ -410,13 +413,13 @@ moreObs.observe($("#more"));
 
 function totals() {
   let refs = 0, units = 0, sum = 0;
-  for (const r in cart) { const it = BY[r]; if (!it) continue; refs++; units += cart[r]; sum += cart[r] * it.p; }
+  for (const r in cart) { const it = BY[r]; if (!it) continue; refs++; units += cart[r]; sum += cart[r] * pv(it); }
   return {refs, units, sum};
 }
 function updBar() {
   const t = totals();
   $("#obar").classList.toggle("show", t.refs > 0);
-  $("#otxt").innerHTML = `<b>${t.refs} ${t.refs === 1 ? "referencia" : "referencias"} · ${t.units} u.</b><span>${CFG.precios ? "Total PVP " + money(t.sum) : "Toca para revisar y enviar"}</span>`;
+  $("#otxt").innerHTML = `<b>${t.refs} ${t.refs === 1 ? "referencia" : "referencias"} · ${t.units} u.</b><span>${CFG.precios ? "Total con IVA " + money(t.sum) : "Toca para revisar y enviar"}</span>`;
   $("#cped").textContent = t.refs ? " " + t.refs : "";
 }
 function setQty(r, q) {
@@ -469,7 +472,7 @@ function renderDet() {
   const q = cart[it.r] || 0;
   $("#dbody").innerHTML = `<div class="dg" data-r="${esc(it.r)}"><div class="dimg">${foto(it)}${it.n ? '<span class="nv">NUEVO</span>' : ""}</div>
   <div class="di"><h2>${esc(it.d)}</h2><div class="rf">${esc(it.r)} <span>· ${esc(it.m)}</span></div>${ohTxt(it)}<p class="a">${esc(it.a)}</p>
-  <div class="pa">${price(it)}${avail(it)}</div>${q ? stepper(it.r, q) : `<button class="add" data-a="+">Agregar al pedido</button>`}${warn(it, q)}
+  <div class="pa">${price(it)}${avail(it)}</div>${q ? stepper(it.r, q) : `<button class="add" data-a="+">Agregar al pedido</button>`}${ivaNota()}${warn(it, q)}
   ${FIT[it.r] ? fitPanel(it) : ""}</div></div>`;
 }
 function openDet(r) {
@@ -500,10 +503,10 @@ function message() {
   L.push("");
   for (const r in cart) {
     const it = BY[r]; if (!it) continue;
-    L.push(`• ${cart[r]} x ${it.r} – ${it.d} (${it.m})` + (CFG.precios && it.p > 0 ? ` – ${money(it.p)} c/u` : ""));
+    L.push(`• ${cart[r]} x ${it.r} – ${it.d} (${it.m})` + (CFG.precios && it.p > 0 ? ` – ${money(pv(it))} c/u` : ""));
   }
   L.push("", `Referencias: ${t.refs} · Unidades: ${t.units}`);
-  if (CFG.precios) L.push("Total PVP: " + money(t.sum));
+  if (CFG.precios) L.push("Total con IVA: " + money(t.sum));
   if (cli.t.trim()) L.push("Nota: " + cli.t.trim());
   return L.join("\n");
 }
@@ -519,9 +522,9 @@ function renderSheet() {
   const rs = Object.keys(cart).filter(r => BY[r]);
   if (!rs.length) { closeSheet(); return; }
   $("#slist").innerHTML = rs.map(r => { const it = BY[r], q = cart[r];
-    return `<li data-r="${esc(r)}"><div><p class="d">${esc(it.d)}</p><div class="rf">${esc(r)} <span>· ${esc(it.m)}</span></div></div>${stepper(r, q)}<div class="sub">${CFG.precios ? money(q * it.p) : q + " u."}</div></li>`; }).join("");
+    return `<li data-r="${esc(r)}"><div><p class="d">${esc(it.d)}</p><div class="rf">${esc(r)} <span>· ${esc(it.m)}</span></div></div>${stepper(r, q)}<div class="sub">${CFG.precios ? money(q * pv(it)) : q + " u."}</div></li>`; }).join("");
   const t = totals();
-  $("#tcnt").textContent = `${t.refs} ${t.refs === 1 ? "referencia" : "referencias"} · ${t.units} unidades`;
+  $("#tcnt").textContent = `${t.refs} ${t.refs === 1 ? "referencia" : "referencias"} · ${t.units} unidades` + (CFG.precios ? " · incluye IVA" : "");
   $("#ttot").textContent = CFG.precios ? money(t.sum) : "";
   syncSend();
 }
@@ -579,7 +582,7 @@ async function aesOpen(keyBytes, blob) {
 const gunzip = async u => new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer());
 const puede = !!(window.crypto && crypto.subtle && window.DecompressionStream);
 let ACC = null, ENC = null;
-const bajar = Promise.all([fetch("acceso.json").then(r => r.json()), fetch("datos.json").then(r => r.json())])
+const bajar = Promise.all([fetch("acceso.json", {cache: "no-cache"}).then(r => r.json()), fetch("datos.json", {cache: "no-cache"}).then(r => r.json())])   // siempre la versión publicada más nueva
   .then(([a, d]) => { ACC = a; ENC = b64d(d.d); });
 async function abrir(u, dk) {
   await bajar;
