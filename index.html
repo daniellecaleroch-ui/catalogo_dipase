@@ -32,23 +32,26 @@ button,input,select,textarea{font:inherit;color:inherit}
 .top{background:var(--blue);color:#fff;padding:22px 0 18px;padding-top:max(22px,env(safe-area-inset-top))}
 .top h1{font:700 clamp(32px,5vw,46px)/1.05 "Barlow Condensed",sans-serif;margin:0;letter-spacing:.3px}
 .top p{margin:4px 0 16px;color:#c9d7f3;font-size:15px}
-.sbox{position:relative}
+.sbox{position:relative;margin:0}
+#qb{position:absolute;right:6px;top:50%;transform:translateY(-50%);height:46px;padding:0 20px;border:0;border-radius:8px;background:var(--blue);color:#fff;font-weight:600;font-size:16px;cursor:pointer}
+@media (max-width:420px){#q{padding-right:136px;font-size:17px}#qb{padding:0 14px}#qx{right:92px}}
 .sbox svg{position:absolute;left:14px;top:50%;width:22px;height:22px;transform:translateY(-50%);color:#5a6475;pointer-events:none}
-#q{width:100%;height:54px;border:0;border-radius:10px;padding:0 44px 0 46px;font-size:18px;background:#fff;color:#10151f}
+#q{width:100%;height:58px;border:0;border-radius:10px;padding:0 150px 0 46px;font-size:18px;background:#fff;color:#10151f}
 #q::placeholder{color:#7a8496}
 #q::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
-#qx{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;background:none;color:#5a6475;font-size:24px;cursor:pointer;border-radius:8px}
+#qx{position:absolute;right:104px;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;background:none;color:#5a6475;font-size:24px;cursor:pointer;border-radius:8px}
 </style>
 <header class="top">
   <div class="wrap">
     <h1>Catálogo DIPASE</h1>
     <p id="sub">Repuestos Grupo Volkswagen · cargando catálogo…</p>
     <div id="who" class="who hide"><span id="whon"></span><button id="out" type="button">Salir</button></div>
-    <div class="sbox">
+    <form class="sbox" id="sf" role="search">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
-      <input id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="Pieza, modelo o referencia: alternador polo 1.6" aria-label="Buscar en el catálogo">
-      <button id="qx" class="hide" aria-label="Borrar búsqueda">×</button>
-    </div>
+      <input id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="Pieza, carro o número: bomba agua polo" aria-label="Buscar en el catálogo">
+      <button id="qx" type="button" class="hide" aria-label="Borrar búsqueda">×</button>
+      <button id="qb" type="submit">Buscar</button>
+    </form>
   </div>
 </header>
 
@@ -77,7 +80,27 @@ button,input,select,textarea{font:inherit;color:inherit}
 </nav>
 
 <style>
-#list{list-style:none;margin:0;padding:0}
+#list{list-style:none;margin:0;padding:0 0 8px;display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));gap:16px}
+.cd{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden;transition:box-shadow .15s}
+.cd:hover{box-shadow:0 6px 20px rgba(10,30,70,.10)}
+.cd.on{border-color:var(--blue2);box-shadow:inset 0 0 0 2px var(--blue2)}
+.ph{position:relative;display:grid;place-items:center;aspect-ratio:1/1;width:100%;padding:12px;border:0;background:#fff;cursor:pointer}
+.ph img{width:100%;height:100%;object-fit:contain}.ph svg{width:42%;height:42%;color:#9fb4dc}
+.ph .nv{position:absolute;top:10px;left:10px;margin:0}
+.cb{display:flex;flex-direction:column;gap:3px;padding:10px 12px 12px;flex:1;border-top:1px solid var(--line)}
+.cd .d{font:700 17px/1.15 "Barlow Condensed",sans-serif;margin:0;cursor:pointer;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cd .a{font-size:13px;margin:0;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cd .rf{font-size:12.5px}.cd .oh{font-size:12px}
+.cd .fb{margin:0;min-height:32px;padding:2px 0;font-size:13px}.cd .fb::after{content:" ›"}
+.pa{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin-top:auto;padding-top:8px}
+.cd .pr{text-align:left;min-width:0;font-size:19px}.cd .av{min-width:0;text-align:right;font-size:12px;white-space:normal;max-width:60%;line-height:1.2}
+.cd .av.ok::before{width:7px;height:7px}
+.add{height:42px;margin-top:8px;border:1px solid var(--blue2);border-radius:10px;background:none;color:var(--blue2);font-weight:600;font-size:15px;cursor:pointer;width:100%}
+.add:hover{background:var(--pale)}
+.cd .st{margin-top:8px;width:100%;justify-content:space-between}.cd .st input{flex:1}
+.cd .warn{text-align:left;font-size:12px}
+#list .empty{grid-column:1/-1}
+@media (max-width:600px){#list{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.cb{padding:8px 10px 10px}.cd .d{font-size:16px}.cd .pr{font-size:17px}.pa{flex-direction:column;align-items:flex-start;gap:2px}.cd .av{text-align:left;max-width:none}.cd .a{display:none}}
 .it{display:grid;grid-template-columns:60px minmax(0,1fr) auto;grid-template-areas:"t i b";gap:6px 14px;align-items:center;padding:14px 8px;border-bottom:1px solid var(--line);border-radius:4px}
 .it.on{background:var(--pale);box-shadow:inset 4px 0 0 var(--blue2)}
 .th{grid-area:t;width:60px;height:60px;border-radius:8px;background:var(--pale);color:var(--blue2);display:grid;place-items:center;overflow:hidden;align-self:start}
@@ -195,6 +218,20 @@ button,input,select,textarea{font:inherit;color:inherit}
 #raw{width:100%;height:140px;margin-top:10px;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--card)}
 @media (max-width:520px){.fl{grid-template-columns:1fr}.act{grid-template-columns:1fr}#slist li{grid-template-columns:minmax(0,1fr) auto}#slist .sub{grid-column:2;grid-row:1}#slist .st{grid-column:1;justify-self:start}}
 </style>
+<style>
+#det{position:fixed;inset:0;background:rgba(6,12,24,.55);z-index:9;display:flex;align-items:center;justify-content:center;padding:16px}
+#det .dp{background:var(--bg);width:min(980px,100%);max-height:92vh;overflow:auto;border-radius:16px;position:relative}
+#dclose{position:absolute;top:10px;right:10px;width:44px;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:24px;cursor:pointer;z-index:1}
+.dg{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:24px;padding:24px}
+.dimg{aspect-ratio:1/1;background:#fff;border:1px solid var(--line);border-radius:12px;display:grid;place-items:center;padding:16px;position:relative}
+.dimg img{width:100%;height:100%;object-fit:contain}.dimg svg{width:40%;height:40%;color:#9fb4dc}.dimg .nv{position:absolute;top:12px;left:12px;margin:0}
+.di h2{font:700 30px/1.08 "Barlow Condensed",sans-serif;margin:0 40px 6px 0}
+.di .a{font-size:15px}.di .pa{justify-content:flex-start;gap:18px;padding:12px 0 4px}.di .pr{text-align:left;font-size:24px}.di .av{font-size:14px;min-width:0}
+.di .st{width:200px;margin-top:6px}.di .add{width:200px}
+.di .fit{margin-top:16px}
+@media (max-width:720px){#det{padding:0;align-items:flex-end}#det .dp{border-radius:16px 16px 0 0;max-height:94vh}.dg{grid-template-columns:1fr;padding:16px;gap:14px}.dimg{max-width:300px;width:100%;margin:0 auto}.di h2{font-size:26px}.di .st,.di .add{width:100%}}
+</style>
+<div id="det" class="hide" role="dialog" aria-modal="true" aria-label="Detalle del repuesto"><div class="dp"><button id="dclose" aria-label="Cerrar">×</button><div id="dbody"></div></div></div>
 <div id="sheet" class="hide" role="dialog" aria-modal="true" aria-labelledby="sht">
   <div class="pn">
     <div class="sh"><h2 id="sht">Tu pedido</h2><button id="sclose" aria-label="Cerrar">×</button></div>
@@ -228,6 +265,7 @@ let DATA = [], BY = {}, view = [], shown = 0;
 let FIT = {}, toks = [], USER = "";
 const openFit = new Set();
 const st = {q: "", m: "", f: "todo"};
+const STOP = new Set(["de", "del", "la", "las", "el", "los", "para", "con", "y", "e", "en", "por", "un", "una", "al"]);
 const isYear = t => /^(19[89]\d|20[0-4]\d)$/.test(t);
 const CAJA = {MT: "Manual", AT: "Automática"};
 
@@ -241,12 +279,9 @@ function track(ev, d) {
 }
 let tlog, lastLogged = "";
 function logSearch() {
-  clearTimeout(tlog);
-  tlog = setTimeout(() => {
-    const q = st.q.trim();
-    if (q.length < 3 || q === lastLogged) return;
-    lastLogged = q; track("busqueda", {q, n: view.length});
-  }, 1500);
+  const q = st.q.trim();
+  if (q.length < 2 || q === lastLogged) return;
+  lastLogged = q; track("busqueda", {q, n: view.length});
 }
 
 /* ---- aplicaciones por VIN: modelo, plataforma, años y motores; sin conteos ni números originales ---- */
@@ -284,7 +319,7 @@ function fitPanel(it) {
 }
 
 /* ---- búsqueda por número original: la página solo guarda la huella (PBKDF2), nunca el número ---- */
-let OH = {}, OSALT = "", OIT = 0, oemSet = new Set(), applySeq = 0;
+let OH = {}, OB = {}, OSALT = "", OIT = 0, oemSet = new Set(), baseSet = new Set(), applySeq = 0;
 const hcache = new Map();
 async function huella(code) {
   if (hcache.has(code)) return hcache.get(code);
@@ -295,11 +330,18 @@ async function huella(code) {
   hcache.set(code, h); return h;
 }
 async function oemHits(q) {
-  const out = new Set(); if (!OIT) return out;
+  const ex = new Set(), ba = new Set(); if (!OIT) return {ex, ba};
   const fix = x => x.toUpperCase().replace(/\*\d+/g, "").replace(/[\s.\-/]/g, "").replace(/KIT$/, "");
   const cands = new Set([fix(q), ...q.split(/\s+/).map(fix)].filter(x => x.length >= 7 && /\d/.test(x) && /^[A-Z0-9]+$/.test(x)));
-  try { for (const c of cands) for (const r of OH[await huella(c)] || []) out.add(r); } catch (e) {}
-  return out;
+  try {
+    for (const c of cands) {
+      for (const r of OH[await huella(c)] || []) ex.add(r);
+      const m = c.match(/^([0-9A-Z]{3}\d{6})[A-Z]{0,3}$/);     // 6Q0199555 o 6Q0199555AS -> base 6Q0199555
+      if (m) for (const r of OB[await huella(m[1])] || []) ba.add(r);
+    }
+  } catch (e) {}
+  for (const r of ex) ba.delete(r);
+  return {ex, ba};
 }
 let cart = {}, cli = {n: "", c: "", t: ""};
 try { cart = JSON.parse(localStorage.getItem("dipase_pedido") || "{}") || {}; } catch (e) {}
@@ -315,16 +357,18 @@ const price = it => CFG.precios ? `<div class="pr">${it.p > 0 ? money(it.p) : "C
 const stepper = (r, q) => `<div class="st"><button data-a="-" aria-label="Quitar uno" ${q ? "" : "disabled"}>−</button><input data-a="q" type="number" inputmode="numeric" min="0" value="${q || ""}" placeholder="0" aria-label="Cantidad ${esc(r)}"><button data-a="+" aria-label="Agregar uno">+</button></div>`;
 const warn = (it, q) => it.s != null && q > it.s ? `<div class="warn">Pides ${q} y quedan ${it.s}: DIPASE te confirma lo disponible.</div>` : "";
 
+const foto = (it, cls) => it.i ? `<img class="${cls || ""}" src="img/${encodeURIComponent(typeof it.i === "string" ? it.i : it.r)}.jpg" loading="lazy" alt="">` : `<svg><use href="#nut"/></svg>`;
+const ohTxt = it => oemSet.has(it.r) ? '<div class="oh">Coincide con el número original que buscaste</div>' : baseSet.has(it.r) ? '<div class="oh">Mismo número base (sin la letra final): confirma la versión con el VIN</div>' : "";
 const row = it => {
-  const q = cart[it.r] || 0;
-  const th = it.i ? `<img src="img/${encodeURIComponent(typeof it.i === "string" ? it.i : it.r)}.jpg" loading="lazy" alt="">` : `<svg><use href="#nut"/></svg>`;
-  const F = FIT[it.r], op = F && openFit.has(it.r);
+  const q = cart[it.r] || 0, F = FIT[it.r];
   const vt = F && toks.length ? vehToks(it) : [];
   const hits = vt.length ? F.filter(l => isHit(it, l, vt)).length : 0;
-  const fb = F ? `<button class="fb" data-fit aria-expanded="${op}">Para qué carros · ${F.nm} ${F.nm === 1 ? "modelo" : "modelos"}${hits ? `<em>${hits} con tu búsqueda</em>` : ""}</button>` : "";
-  return `<li class="it${q ? " on" : ""}" data-r="${esc(it.r)}"><div class="th">${th}</div>
-  <div class="inf"><p class="d">${esc(it.d)}${it.n ? '<span class="nv">NUEVO</span>' : ""}</p><p class="a">${esc(it.a)}</p><div class="rf">${esc(it.r)} <span>· ${esc(it.m)}</span></div>${oemSet.has(it.r) ? '<div class="oh">Coincide con el número original que buscaste</div>' : ""}${fb}</div>
-  <div class="bt">${price(it)}${avail(it)}${stepper(it.r, q)}</div>${warn(it, q)}${op ? fitPanel(it) : ""}</li>`;
+  const fb = F ? `<button class="fb" data-open>Para qué carros · ${F.nm} ${F.nm === 1 ? "modelo" : "modelos"}${hits ? `<em>${hits} con tu búsqueda</em>` : ""}</button>` : "";
+  return `<li class="cd${q ? " on" : ""}" data-r="${esc(it.r)}">
+  <button class="ph" data-open aria-label="Ver ${esc(it.d)}">${foto(it)}${it.n ? '<span class="nv">NUEVO</span>' : ""}</button>
+  <div class="cb"><p class="d" data-open>${esc(it.d)}</p><p class="a">${esc(it.a)}</p><div class="rf">${esc(it.r)} <span>· ${esc(it.m)}</span></div>${ohTxt(it)}${fb}
+  <div class="pa">${price(it)}${avail(it)}</div>
+  ${q ? stepper(it.r, q) : `<button class="add" data-a="+">Agregar</button>`}${warn(it, q)}</div></li>`;
 };
 
 const fOK = it => st.f === "todo" || (st.f === "nuevo" && it.n) || (st.f === "llega" && it.l) || (st.f === "pocas" && it.s != null) || (st.f === "pedido" && cart[it.r]);
@@ -333,10 +377,12 @@ async function apply() {
   const seq = ++applySeq;
   const hit = await oemHits(st.q);
   if (seq !== applySeq) return;
-  oemSet = hit;
-  toks = norm(st.q).split(/\s+/).filter(Boolean);
+  oemSet = hit.ex; baseSet = hit.ba;
+  toks = norm(st.q).split(/\s+/).filter(t => t && !STOP.has(t));   // "bomba de agua" = "bomba agua"
   const ok = it => (!st.m || it.m === st.m) && fOK(it);
-  view = DATA.filter(it => hit.has(it.r) && ok(it)).concat(DATA.filter(it => !hit.has(it.r) && ok(it) && matchItem(it)));
+  view = DATA.filter(it => hit.ex.has(it.r) && ok(it)).concat(
+    DATA.filter(it => hit.ba.has(it.r) && ok(it)),
+    DATA.filter(it => !hit.ex.has(it.r) && !hit.ba.has(it.r) && ok(it) && matchItem(it)));
   shown = 0; list.innerHTML = "";
   if (!view.length) {
     list.innerHTML = st.f === "pedido" && !st.q
@@ -373,6 +419,7 @@ function setQty(r, q) {
   if (li) li.outerHTML = row(BY[r]);
   updBar();
   if (!$("#sheet").classList.contains("hide")) renderSheet();
+  if (detR === r) renderDet();
 }
 function onStep(e, root) {
   const b = e.target.closest("[data-a]"); if (!b) return;
@@ -383,19 +430,21 @@ function onStep(e, root) {
 list.addEventListener("click", onStep);
 list.addEventListener("click", e => {
   const go = e.target.closest("[data-go]");
-  if (go) { $("#q").value = go.dataset.go; $("#qx").classList.remove("hide"); st.q = go.dataset.go; apply(); logSearch(); window.scrollTo({top: 0}); return; }
-  const fb = e.target.closest("[data-fit]"); if (!fb) return;
-  const r = fb.closest("[data-r]").dataset.r;
-  if (openFit.has(r)) openFit.delete(r); else { openFit.add(r); track("aplicaciones", {r, q: st.q.trim()}); }
-  const li = fb.closest("li.it"); li.outerHTML = row(BY[r]);
-  const nb = list.querySelector(`li[data-r="${CSS.escape(r)}"] [data-fit]`); if (nb) nb.focus();
+  if (go) { $("#q").value = go.dataset.go; $("#qx").classList.remove("hide"); st.q = go.dataset.go; apply().then(logSearch); window.scrollTo({top: 0}); return; }
+  const op = e.target.closest("[data-open]"); if (!op) return;
+  openDet(op.closest("[data-r]").dataset.r);
 });
 list.addEventListener("change", e => { if (e.target.dataset.a === "q") setQty(e.target.closest("[data-r]").dataset.r, e.target.value); });
 list.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.dataset.a === "q") e.target.blur(); });
 list.addEventListener("error", e => { if (e.target.tagName === "IMG") e.target.outerHTML = `<svg><use href="#nut"/></svg>`; }, true);
 
 let tq;
-$("#q").addEventListener("input", e => { clearTimeout(tq); $("#qx").classList.toggle("hide", !e.target.value); tq = setTimeout(() => { st.q = e.target.value; apply(); logSearch(); }, 140); });
+$("#q").addEventListener("input", e => $("#qx").classList.toggle("hide", !e.target.value));
+$("#sf").addEventListener("submit", async e => {
+  e.preventDefault();
+  st.q = $("#q").value; await apply(); logSearch();
+  $("#q").blur(); window.scrollTo({top: 0});
+});
 $("#qx").addEventListener("click", () => { $("#q").value = ""; st.q = ""; $("#qx").classList.add("hide"); apply(); $("#q").focus(); });
 $("#chips").addEventListener("click", e => {
   const c = e.target.closest(".chip"); if (!c) return;
@@ -404,6 +453,36 @@ $("#chips").addEventListener("click", e => {
   apply();
 });
 $("#marca").addEventListener("change", e => { st.m = e.target.value; apply(); });
+
+/* ---- detalle de un repuesto ---- */
+let detR = null, detFocus = null;
+function renderDet() {
+  const it = BY[detR]; if (!it) return;
+  const q = cart[it.r] || 0;
+  $("#dbody").innerHTML = `<div class="dg" data-r="${esc(it.r)}"><div class="dimg">${foto(it)}${it.n ? '<span class="nv">NUEVO</span>' : ""}</div>
+  <div class="di"><h2>${esc(it.d)}</h2><div class="rf">${esc(it.r)} <span>· ${esc(it.m)}</span></div>${ohTxt(it)}<p class="a">${esc(it.a)}</p>
+  <div class="pa">${price(it)}${avail(it)}</div>${q ? stepper(it.r, q) : `<button class="add" data-a="+">Agregar al pedido</button>`}${warn(it, q)}
+  ${FIT[it.r] ? fitPanel(it) : ""}</div></div>`;
+}
+function openDet(r) {
+  detFocus = document.activeElement; detR = r; renderDet();
+  $("#det").classList.remove("hide"); document.body.style.overflow = "hidden"; $("#det .dp").scrollTop = 0; $("#dclose").focus();
+  track("aplicaciones", {r, q: st.q.trim()});
+}
+function closeDet() {
+  detR = null; $("#det").classList.add("hide");
+  if ($("#sheet").classList.contains("hide")) document.body.style.overflow = "";
+  if (detFocus && document.contains(detFocus)) detFocus.focus();
+}
+$("#dclose").addEventListener("click", closeDet);
+$("#det").addEventListener("click", e => {
+  if (e.target.id === "det") return closeDet();
+  const go = e.target.closest("[data-go]");
+  if (go) { closeDet(); $("#q").value = go.dataset.go; $("#qx").classList.remove("hide"); st.q = go.dataset.go; apply().then(logSearch); window.scrollTo({top: 0}); return; }
+  onStep(e);
+});
+$("#det").addEventListener("change", e => { if (e.target.dataset.a === "q") setQty(detR, e.target.value); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && detR) closeDet(); });
 
 /* ---- hoja del pedido ---- */
 function message() {
@@ -509,7 +588,7 @@ async function derivar(u, clave) {
 function entrar(u, nombre, data) {
   USER = u;
   const apl = data.apl;
-  DATA = data.cat; FIT = apl.l || {}; OH = apl.oh || {}; OSALT = apl.salt || ""; OIT = apl.it || 0;
+  DATA = data.cat; FIT = apl.l || {}; OH = apl.oh || {}; OB = apl.ob || {}; OSALT = apl.salt || ""; OIT = apl.it || 0;
   for (const r in FIT) {
     for (const l of FIT[r]) { l.f = apl.fm[l[0]]; l.w = norm([l.f, l[1], ...(l[8] || []), l[5], CAJA[l[5]] || "", l[6] ? "ac cac" : "", l[6] !== 1 ? "sac" : ""].join(" ")).split(/[\s,.()/-]+/).filter(Boolean)
           .concat(l[4].flatMap(m => { const x = norm(m[0]); return [x, ...x.split(" ")]; })); }
