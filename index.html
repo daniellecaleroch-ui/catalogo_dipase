@@ -319,7 +319,7 @@ function fitPanel(it) {
 }
 
 /* ---- búsqueda por número original: la página solo guarda la huella (PBKDF2), nunca el número ---- */
-let OH = {}, OB = {}, OSALT = "", OIT = 0, oemSet = new Set(), baseSet = new Set(), applySeq = 0;
+let OH = {}, OP = {}, OSALT = "", OIT = 0, oemSet = new Set(), baseSet = new Set(), prefTxt = "", applySeq = 0;
 const hcache = new Map();
 async function huella(code) {
   if (hcache.has(code)) return hcache.get(code);
@@ -330,18 +330,26 @@ async function huella(code) {
   hcache.set(code, h); return h;
 }
 async function oemHits(q) {
-  const ex = new Set(), ba = new Set(); if (!OIT) return {ex, ba};
+  const ex = new Set(), ba = new Set(); let pre = "";
+  if (!OIT) return {ex, ba, pre};
   const fix = x => x.toUpperCase().replace(/\*\d+/g, "").replace(/[\s.\-/]/g, "").replace(/KIT$/, "");
-  const cands = new Set([fix(q), ...q.split(/\s+/).map(fix)].filter(x => x.length >= 7 && /\d/.test(x) && /^[A-Z0-9]+$/.test(x)));
+  const cands = [...new Set([fix(q), ...q.split(/\s+/).map(fix)])].filter(x => x.length >= 6 && /\d/.test(x) && /^[A-Z0-9]+$/.test(x));
   try {
     for (const c of cands) {
-      for (const r of OH[await huella(c)] || []) ex.add(r);
-      const m = c.match(/^([0-9A-Z]{3}\d{6})[A-Z]{0,3}$/);     // 6Q0199555 o 6Q0199555AS -> base 6Q0199555
-      if (m) for (const r of OB[await huella(m[1])] || []) ba.add(r);
+      const h = await huella(c);
+      for (const r of OH[h] || []) ex.add(r);
+      // número que empieza así: 6Q0199 (todo ese grupo) o 6Q0199555 (sin la letra final)
+      let p = c, hp = h, got = OP[hp] || [];
+      if (!got.length && !(OH[h] || []).length) {
+        const m = c.match(/^([0-9A-Z]{3}\d{6})[A-Z]{1,3}$/);   // 6Q0199555AS -> 6Q0199555
+        if (m) { p = m[1]; got = OP[await huella(p)] || []; }
+      }
+      if (got.length && !pre) pre = p;
+      for (const r of got) ba.add(r);
     }
   } catch (e) {}
   for (const r of ex) ba.delete(r);
-  return {ex, ba};
+  return {ex, ba, pre};
 }
 let cart = {}, cli = {n: "", c: "", t: ""};
 try { cart = JSON.parse(localStorage.getItem("dipase_pedido") || "{}") || {}; } catch (e) {}
@@ -358,7 +366,7 @@ const stepper = (r, q) => `<div class="st"><button data-a="-" aria-label="Quitar
 const warn = (it, q) => it.s != null && q > it.s ? `<div class="warn">Pides ${q} y quedan ${it.s}: DIPASE te confirma lo disponible.</div>` : "";
 
 const foto = (it, cls) => it.i ? `<img class="${cls || ""}" src="img/${encodeURIComponent(typeof it.i === "string" ? it.i : it.r)}.jpg" loading="lazy" alt="">` : `<svg><use href="#nut"/></svg>`;
-const ohTxt = it => oemSet.has(it.r) ? '<div class="oh">Coincide con el número original que buscaste</div>' : baseSet.has(it.r) ? '<div class="oh">Mismo número base (sin la letra final): confirma la versión con el VIN</div>' : "";
+const ohTxt = it => oemSet.has(it.r) ? '<div class="oh">Coincide con el número original que buscaste</div>' : baseSet.has(it.r) ? `<div class="oh">Su número original empieza con ${esc(prefTxt)}: confirma la versión con el VIN</div>` : "";
 const row = it => {
   const q = cart[it.r] || 0, F = FIT[it.r];
   const vt = F && toks.length ? vehToks(it) : [];
@@ -377,7 +385,7 @@ async function apply() {
   const seq = ++applySeq;
   const hit = await oemHits(st.q);
   if (seq !== applySeq) return;
-  oemSet = hit.ex; baseSet = hit.ba;
+  oemSet = hit.ex; baseSet = hit.ba; prefTxt = hit.pre;
   toks = norm(st.q).split(/\s+/).filter(t => t && !STOP.has(t));   // "bomba de agua" = "bomba agua"
   const ok = it => (!st.m || it.m === st.m) && fOK(it);
   view = DATA.filter(it => hit.ex.has(it.r) && ok(it)).concat(
@@ -588,7 +596,7 @@ async function derivar(u, clave) {
 function entrar(u, nombre, data) {
   USER = u;
   const apl = data.apl;
-  DATA = data.cat; FIT = apl.l || {}; OH = apl.oh || {}; OB = apl.ob || {}; OSALT = apl.salt || ""; OIT = apl.it || 0;
+  DATA = data.cat; FIT = apl.l || {}; OH = apl.oh || {}; OP = apl.op || apl.ob || {}; OSALT = apl.salt || ""; OIT = apl.it || 0;
   for (const r in FIT) {
     for (const l of FIT[r]) { l.f = apl.fm[l[0]]; l.w = norm([l.f, l[1], ...(l[8] || []), l[5], CAJA[l[5]] || "", l[6] ? "ac cac" : "", l[6] !== 1 ? "sac" : ""].join(" ")).split(/[\s,.()/-]+/).filter(Boolean)
           .concat(l[4].flatMap(m => { const x = norm(m[0]); return [x, ...x.split(" ")]; })); }
