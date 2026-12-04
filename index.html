@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Catálogo DIPASE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<script>window.CFG={"wa": "", "precios": true, "generado": "4 dic 2026", "log": ""};window.CATALOGO=null;window.APLICACIONES=null;</script>
+<style>
+/* VOICE: mostrador de repuestos: directo, rápido, sin adornos.
+   IDEA: la nota de pedido del mostrador: lista de precios impresa con el talonario que suma abajo.
+   PICTURE: la lista misma; cada fila con su contador; la barra del pedido que va sumando.
+   COLOUR and TYPE: blanco, azul cobalto en franjas, rojo para NUEVO; Barlow Condensed + Barlow.
+   LAYOUT: franja azul con buscador, filtros, lista, barra fija de pedido, hoja del pedido. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c121d);--ink:light-dark(#10151f,#e7ecf5);--mut:light-dark(#5a6475,#98a4b8);--line:light-dark(#dfe4ed,#222d42);--pale:light-dark(#eef2f9,#131c2c);--blue:#0b3a8c;--blue2:light-dark(#0b3a8c,#7ea6ff);--red:light-dark(#d01f17,#ff6b5e);--wa:#178f45;--card:light-dark(#fff,#111a29)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:96px}
+.wrap{max-width:1100px;margin:0 auto;padding-inline:max(4vw,16px)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #ffb31a;outline-offset:2px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="locked">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="nut" viewBox="0 0 48 48"><path d="M24 4l17.3 10v20L24 44 6.7 34V14z" fill="currentColor" opacity=".18"/><path d="M24 9.5l12.6 7.3v14.4L24 38.5l-12.6-7.3V16.8z" fill="none" stroke="currentColor" stroke-width="2.4" opacity=".55"/><circle cx="24" cy="24" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4" opacity=".55"/></symbol></svg>
+
+<style>
+.top{background:var(--blue);color:#fff;padding:22px 0 18px;padding-top:max(22px,env(safe-area-inset-top))}
+.top h1{font:700 clamp(32px,5vw,46px)/1.05 "Barlow Condensed",sans-serif;margin:0;letter-spacing:.3px}
+.top p{margin:4px 0 16px;color:#c9d7f3;font-size:15px}
+.sbox{position:relative}
+.sbox svg{position:absolute;left:14px;top:50%;width:22px;height:22px;transform:translateY(-50%);color:#5a6475;pointer-events:none}
+#q{width:100%;height:54px;border:0;border-radius:10px;padding:0 44px 0 46px;font-size:18px;background:#fff;color:#10151f}
+#q::placeholder{color:#7a8496}
+#q::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+#qx{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;background:none;color:#5a6475;font-size:24px;cursor:pointer;border-radius:8px}
+</style>
+<header class="top">
+  <div class="wrap">
+    <h1>Catálogo DIPASE</h1>
+    <p id="sub">Repuestos Grupo Volkswagen · cargando catálogo…</p>
+    <div id="who" class="who hide"><span id="whon"></span><button id="out" type="button">Salir</button></div>
+    <div class="sbox">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
+      <input id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="Pieza, modelo o referencia: alternador polo 1.6" aria-label="Buscar en el catálogo">
+      <button id="qx" class="hide" aria-label="Borrar búsqueda">×</button>
+    </div>
+  </div>
+</header>
+
+<style>
+.bar{background:var(--pale);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;gap:10px;align-items:center;padding-block:10px;flex-wrap:wrap}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;flex:1 1 420px;padding-block:2px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:500;font-size:15px;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.chip b{font-weight:600;margin-left:4px;opacity:.8}
+#marca{height:40px;border-radius:20px;border:1px solid var(--line);background:var(--card);padding:0 12px;font-size:15px;flex:0 1 200px}
+.count{color:var(--mut);font-size:14px;padding:12px 0 2px}
+</style>
+<nav class="bar" aria-label="Filtros">
+  <div class="wrap">
+    <div class="chips" id="chips">
+      <button class="chip" data-f="todo" aria-pressed="true">Todo</button>
+      <button class="chip" data-f="nuevo" aria-pressed="false">Nuevos</button>
+      <button class="chip" data-f="llega" aria-pressed="false">Por llegar</button>
+      <button class="chip" data-f="pocas" aria-pressed="false">Últimas unidades</button>
+      <button class="chip" data-f="pedido" aria-pressed="false">En mi pedido<b id="cped"></b></button>
+    </div>
+    <select id="marca" aria-label="Marca"><option value="">Todas las marcas</option></select>
+  </div>
+</nav>
+
+<style>
+#list{list-style:none;margin:0;padding:0}
+.it{display:grid;grid-template-columns:60px minmax(0,1fr) auto;grid-template-areas:"t i b";gap:6px 14px;align-items:center;padding:14px 8px;border-bottom:1px solid var(--line);border-radius:4px}
+.it.on{background:var(--pale);box-shadow:inset 4px 0 0 var(--blue2)}
+.th{grid-area:t;width:60px;height:60px;border-radius:8px;background:var(--pale);color:var(--blue2);display:grid;place-items:center;overflow:hidden;align-self:start}
+.th svg{width:34px;height:34px}.th img{width:100%;height:100%;object-fit:cover}
+.inf{grid-area:i}
+.d{font:700 19px/1.15 "Barlow Condensed",sans-serif;margin:0;letter-spacing:.2px}
+.nv{display:inline-block;vertical-align:2px;margin-left:6px;font:700 11px/1 Barlow,sans-serif;color:#fff;background:var(--red);padding:3px 6px;border-radius:3px}
+.a{margin:3px 0 2px;font-size:15px;color:var(--mut);line-height:1.35}
+.rf{font-size:14px;font-weight:600;letter-spacing:.2px}.rf span{font-weight:500;color:var(--mut)}
+.bt{grid-area:b;display:flex;align-items:center;gap:14px;justify-content:flex-end}
+.pr{font-weight:600;font-size:18px;white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right;min-width:84px}
+.pr small{display:block;font-size:12px;color:var(--mut);font-weight:500}
+.av{font-size:13px;font-weight:600;white-space:nowrap;min-width:118px}
+.av.ok{color:var(--mut)}.av.ok::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--blue2);margin-right:6px}
+.av.po{color:var(--red)}
+.av.ll{color:var(--blue2);white-space:normal;max-width:150px;line-height:1.25}
+.st{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;background:var(--card);flex:none}
+.on .st{border-color:var(--blue2)}
+.st button{width:42px;height:44px;border:0;background:none;font-size:22px;cursor:pointer;color:var(--blue2);border-radius:10px}
+.st button:disabled{color:var(--line);cursor:default}
+.st input{width:48px;height:44px;border:0;background:none;text-align:center;font-size:17px;font-weight:600;-moz-appearance:textfield}
+.st input::-webkit-inner-spin-button{display:none}
+.warn{grid-column:2/-1;font-size:13px;color:var(--red);text-align:right}
+.fb{margin-top:4px;border:0;background:none;padding:6px 0;min-height:36px;color:var(--blue2);font-weight:600;font-size:14px;cursor:pointer;text-align:left}
+.fb::after{content:" ▾"}.fb[aria-expanded=true]::after{content:" ▴"}
+.fb em{font-style:normal;color:var(--red);margin-left:8px;font-weight:600}
+.fit{grid-column:1/-1;margin:4px 0 2px;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:10px;font-size:14px}
+.fn{margin:0 0 4px;font-weight:600}
+.lns{list-style:none;margin:0;padding:0}
+.ln{display:grid;grid-template-columns:minmax(0,1.2fr) 92px 190px minmax(0,1.4fr);gap:2px 14px;padding:8px;border-top:1px solid var(--line);border-radius:4px;align-items:baseline}
+.ln.hit{background:light-dark(#fff3c4,#2c2610)}
+.m1 b{font-weight:600}.yr{font-variant-numeric:tabular-nums;white-space:nowrap}.tm{display:contents}.tr{white-space:nowrap;font-weight:500}
+.fx{margin:10px 0 0;color:var(--mut);font-size:13px}
+.oh{font-size:13px;font-weight:600;color:var(--blue2);margin-top:2px}
+.pn{grid-column:1/-1;color:var(--mut);font-size:13px;line-height:1.4}
+.lk{border:0;background:none;padding:0;color:var(--blue2);font-weight:600;text-decoration:underline;cursor:pointer;font-size:13px}
+@media (max-width:600px){.fit{padding:12px}.ln{grid-template-columns:minmax(0,1fr) auto}.tm{display:block;grid-column:1/-1}.tr::after{content:" · "}.pn{grid-column:1/-1}}
+.empty{padding:48px 8px;color:var(--mut);font-size:17px;max-width:560px}
+.empty b{color:var(--ink)}
+#more{height:1px}
+@media (max-width:760px){
+  .it{grid-template-columns:52px minmax(0,1fr);grid-template-areas:"t i" "b b";padding:14px 2px}
+  .th{width:52px;height:52px}
+  .bt{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px}
+  .pr{text-align:left;min-width:0}
+  .av{min-width:0;white-space:normal;max-width:none;line-height:1.25}
+  .warn{grid-column:1/-1;text-align:left}
+}
+</style>
+<style>
+.locked .sbox,.locked .bar,.locked #count,.locked #list,.locked #more,.locked .foot,.locked #obar{display:none!important}
+.who{display:flex;align-items:center;gap:10px;margin:-8px 0 14px;font-size:14px;color:#c9d7f3}
+.who button{border:1px solid rgba(255,255,255,.45);background:none;color:#fff;border-radius:8px;height:32px;padding:0 12px;cursor:pointer;font-size:13px}
+.lg{max-width:420px;margin:36px auto 60px;padding:24px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.lg h2{font:700 30px/1.1 "Barlow Condensed",sans-serif;margin:0 0 6px}.lg p{margin:0 0 16px;color:var(--mut)}
+.lg label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+.lg input:not([type=checkbox]){width:100%;height:48px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:17px;background:var(--bg)}
+.lg .rc{display:flex;align-items:center;gap:8px;font-weight:500;margin-top:14px}.lg .rc input{width:20px;height:20px}
+.lg button{width:100%;height:52px;margin-top:18px;border:0;border-radius:12px;background:var(--blue);color:#fff;font-weight:600;font-size:17px;cursor:pointer}
+.lg button:disabled{opacity:.6;cursor:default}.lg .err{color:var(--red);font-weight:600;margin:12px 0 0;min-height:1.5em}
+</style>
+<main class="wrap">
+  <section id="login" class="lg hide" aria-labelledby="lgt">
+    <h2 id="lgt">Catálogo para clientes</h2>
+    <p>Ingresa con el usuario y la clave que te dio DIPASE.</p>
+    <form id="lf">
+      <label for="lu">Usuario</label><input id="lu" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+      <label for="lc">Clave</label><input id="lc" type="password" autocomplete="current-password" required>
+      <label class="rc"><input id="lr" type="checkbox" checked> Recordarme en este equipo</label>
+      <button id="lb" type="submit">Entrar</button>
+      <p id="le" class="err" role="alert"></p>
+    </form>
+  </section>
+  <div class="count" id="count" aria-live="polite"></div>
+  <ul id="list"></ul>
+  <div id="more"></div>
+  <p class="foot">Las aplicaciones salen de los carros que DIPASE ha revisado por VIN. Guardamos lo que buscas en este catálogo para saber qué repuestos traer.</p>
+</main>
+<style>.foot{color:var(--mut);font-size:13px;padding:28px 0 8px;max-width:640px}</style>
+
+<style>
+#obar{position:fixed;left:0;right:0;bottom:0;background:var(--blue);color:#fff;transform:translateY(110%);transition:transform .25s;z-index:5;box-shadow:0 -6px 24px rgba(0,0,0,.18)}
+#obar.show{transform:none}
+#obar .wrap{display:flex;align-items:center;gap:14px;padding-block:12px;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+#otxt{flex:1;line-height:1.25}#otxt b{font:700 22px/1 "Barlow Condensed",sans-serif;display:block}
+#otxt span{font-size:14px;color:#c9d7f3}
+#oopen{height:48px;padding:0 20px;border:0;border-radius:10px;background:#fff;color:var(--blue);font-weight:600;font-size:16px;cursor:pointer;white-space:nowrap}
+</style>
+<div id="obar" aria-live="polite"><div class="wrap"><div id="otxt"></div><button id="oopen">Ver pedido</button></div></div>
+
+<style>
+#sheet{position:fixed;inset:0;background:rgba(6,12,24,.55);z-index:10;display:flex;align-items:flex-end;justify-content:center}
+#sheet .pn{background:var(--bg);width:min(680px,100%);max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:20px max(4vw,18px);padding-bottom:max(20px,env(safe-area-inset-bottom))}
+.sh{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sh h2{font:700 32px/1.05 "Barlow Condensed",sans-serif;margin:0}
+#sclose{width:44px;height:44px;border:1px solid var(--line);border-radius:10px;background:none;font-size:24px;cursor:pointer}
+#slist{list-style:none;margin:12px 0;padding:0}
+#slist li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+#slist .d{font-size:17px}#slist .rf{font-size:13px}
+.sub{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap;text-align:right;min-width:72px}
+.tot{display:flex;justify-content:space-between;align-items:baseline;padding:8px 0 16px;font-size:15px;color:var(--mut)}
+.tot b{font:700 28px/1 "Barlow Condensed",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+.fl{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fl label{display:block;font-size:14px;font-weight:600;margin-bottom:4px}
+.fl input,.fl textarea{width:100%;height:46px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:16px;background:var(--card)}
+.fl textarea{height:70px;padding:10px 12px;resize:vertical}
+.fl .w{grid-column:1/-1}
+.err{color:var(--red);font-size:13px;margin-top:4px}
+.act{display:grid;grid-template-columns:1fr auto;gap:10px;margin-top:16px}
+#send{display:flex;align-items:center;justify-content:center;gap:10px;height:54px;border-radius:12px;background:var(--wa);color:#fff;text-decoration:none;font-weight:600;font-size:17px}
+#send svg{width:22px;height:22px}
+.sec{height:54px;padding:0 16px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-weight:600;cursor:pointer}
+#clear{margin-top:10px;border:0;background:none;color:var(--red);font-weight:600;cursor:pointer;height:44px;padding:0}
+.msg{font-size:14px;color:var(--mut);margin:10px 0 0}
+#raw{width:100%;height:140px;margin-top:10px;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--card)}
+@media (max-width:520px){.fl{grid-template-columns:1fr}.act{grid-template-columns:1fr}#slist li{grid-template-columns:minmax(0,1fr) auto}#slist .sub{grid-column:2;grid-row:1}#slist .st{grid-column:1;justify-self:start}}
+</style>
+<div id="sheet" class="hide" role="dialog" aria-modal="true" aria-labelledby="sht">
+  <div class="pn">
+    <div class="sh"><h2 id="sht">Tu pedido</h2><button id="sclose" aria-label="Cerrar">×</button></div>
+    <ul id="slist"></ul>
+    <div class="tot"><span id="tcnt"></span><b id="ttot"></b></div>
+    <div class="fl">
+      <div><label for="cn">Nombre o taller</label><input id="cn" autocomplete="organization"><div id="cnerr" class="err hide">Escribe tu nombre o el de tu taller para saber de quién es el pedido.</div></div>
+      <div><label for="cc">Ciudad</label><input id="cc" autocomplete="address-level2"></div>
+      <div class="w"><label for="ct">Nota (opcional)</label><textarea id="ct" placeholder="Ej: lo retiro el lunes, o enviar a la dirección de siempre"></textarea></div>
+    </div>
+    <div class="act">
+      <a id="send" href="https://wa.me/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm0 18.2a8.2 8.2 0 01-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1112 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 01-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 00-.7.3 3 3 0 00-.9 2.2 5.2 5.2 0 001.1 2.7 11.8 11.8 0 004.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 001.8-1.2 2.2 2.2 0 00.1-1.3c0-.1-.2-.2-.5-.3z"/></svg>Enviar pedido por WhatsApp</a>
+      <button id="copy" class="sec">Copiar pedido</button>
+    </div>
+    <p id="smsg" class="msg"></p>
+    <textarea id="raw" class="hide" readonly aria-label="Texto del pedido"></textarea>
+    <button id="clear">Vaciar pedido</button>
+  </div>
+</div>
+
+<script>
+{
+const CFG = window.CFG || {wa:"", precios:true, generado:""};
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+const comp = s => s.replace(/[-.\s/]/g, "");
+const money = n => "$" + n.toFixed(2);
+const PAGE = 40;
+let DATA = [], BY = {}, view = [], shown = 0;
+let FIT = {}, toks = [], USER = "";
+const openFit = new Set();
+const st = {q: "", m: "", f: "todo"};
+const isYear = t => /^(19[89]\d|20[0-4]\d)$/.test(t);
+const CAJA = {MT: "Manual", AT: "Automática"};
+
+/* ---- registro de lo que buscan (Google Sheet vía Apps Script; CFG.log vacío = apagado) ---- */
+let sid = "";
+try { sid = sessionStorage.getItem("dipase_sid") || ""; if (!sid) { sid = Math.random().toString(36).slice(2, 10); sessionStorage.setItem("dipase_sid", sid); } } catch (e) { sid = Math.random().toString(36).slice(2, 10); }
+function track(ev, d) {
+  if (!CFG.log) return;
+  const body = JSON.stringify(Object.assign({ev, sid, u: USER, c: (cli.n || "").trim(), f: st.f, m: st.m}, d));
+  try { if (!(navigator.sendBeacon && navigator.sendBeacon(CFG.log, body))) fetch(CFG.log, {method: "POST", mode: "no-cors", body}); } catch (e) {}
+}
+let tlog, lastLogged = "";
+function logSearch() {
+  clearTimeout(tlog);
+  tlog = setTimeout(() => {
+    const q = st.q.trim();
+    if (q.length < 3 || q === lastLogged) return;
+    lastLogged = q; track("busqueda", {q, n: view.length});
+  }, 1500);
+}
+
+/* ---- aplicaciones por VIN: modelo, plataforma, años y motores; sin conteos ni números originales ---- */
+// línea = [familia, plataforma, año1, año2, [[cilindraje, parcial]], transmisión, A/C (1 C/AC, 0 S/AC, 2 ambos), notas, códigos de motor (solo para buscar)]
+// En los carros: palabras cortas (gol, bts, 5z) van exactas; las largas, por inicio (fabi → fabia); el año cae en el rango
+const tokInApp = (l, t) => isYear(t) ? l[2] <= +t && +t <= l[3] : l.w.some(w => t.length <= 3 ? w === t : w.startsWith(t));
+// palabras cortas (gol, bts) van exactas para que "gol" no traiga GOLF; números y referencias, por pedazo
+const itemHas = (it, t) => /^[a-z]{1,3}$/.test(t) ? it.ws.has(t) : it.h.includes(t) || (t.length > 3 && it.k.includes(comp(t)));
+function matchItem(it) {
+  const F = FIT[it.r];
+  if (!F) return toks.every(t => !isYear(t) && itemHas(it, t));
+  // lo que nombra un carro (modelo, motor, plataforma, año) tiene que caer en la MISMA línea
+  const veh = toks.filter(t => isYear(t) || F.some(l => tokInApp(l, t)));
+  if (!toks.every(t => veh.includes(t) || itemHas(it, t))) return false;
+  return !veh.length || F.some(l => veh.every(t => tokInApp(l, t)));
+}
+const vehToks = it => { const F = FIT[it.r]; return F ? toks.filter(t => isYear(t) || F.some(l => tokInApp(l, t))) : []; };
+const isHit = (it, l, veh = vehToks(it)) => veh.length > 0 && veh.every(t => tokInApp(l, t));
+const goBtn = r => `<button class="lk" data-go="${esc(r)}">${esc(r)}</button>`;
+function noteText([k, d, ms, alts]) {
+  const m = ms.map(esc).join(", "), a = alts.filter(r => BY[r]).slice(0, 2).map(goBtn).join(" o ");
+  if (k === "c" || !a) return `${m}: solo en algunos carros, confirma con el VIN.`;
+  if (k === "d") return `${m}: desde fab. ${esc(d)}; antes lleva ${a}.`;
+  if (k === "h") return `${m}: hasta fab. ${esc(d)}; después lleva ${a}.`;
+  return `${m}: según el VIN puede llevar ${a}.`;
+}
+function fitPanel(it) {
+  const F = FIT[it.r], vt = vehToks(it);
+  const rows = F.map((l, i) => [l, i]).sort((x, y) => (isHit(it, y[0], vt) - isHit(it, x[0], vt)) || x[1] - y[1]).map(x => x[0]);
+  const li = l => {
+    const mot = l[4].map(([m, p]) => esc(m) + (p ? "*" : "")).join(", ");
+    return `<li class="ln${isHit(it, l, vt) ? " hit" : ""}"><span class="m1"><b>${esc(l.f)}</b> ${esc(l[1])}</span><span class="yr">${l[2] === l[3] ? l[2] : l[2] + "–" + l[3]}</span><span class="tm"><span class="tr">${esc(CAJA[l[5]] || l[5])} · ${l[6] === 2 ? "C/AC y S/AC" : l[6] ? "C/AC" : "S/AC"}</span><span class="mo">${mot}</span></span>${l[7].length ? `<div class="pn">* ${l[7].map(noteText).join(" ")}</div>` : ""}</li>`;
+  };
+  return `<div class="fit"><p class="fn">Sirve para:</p><ul class="lns">${rows.map(li).join("")}</ul><p class="fx">Modelo, plataforma, años, transmisión, aire acondicionado y cilindraje. Si tu carro no aparece o tiene *, confírmalo con el VIN.</p></div>`;
+}
+
+/* ---- búsqueda por número original: la página solo guarda la huella (PBKDF2), nunca el número ---- */
+let OH = {}, OSALT = "", OIT = 0, oemSet = new Set(), applySeq = 0;
+const hcache = new Map();
+async function huella(code) {
+  if (hcache.has(code)) return hcache.get(code);
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey("raw", enc.encode(code), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits({name: "PBKDF2", salt: enc.encode(OSALT), iterations: OIT, hash: "SHA-256"}, key, 72);
+  const h = btoa(String.fromCharCode(...new Uint8Array(bits))).replace(/\+/g, "-").replace(/\//g, "_");
+  hcache.set(code, h); return h;
+}
+async function oemHits(q) {
+  const out = new Set(); if (!OIT) return out;
+  const fix = x => x.toUpperCase().replace(/\*\d+/g, "").replace(/[\s.\-/]/g, "").replace(/KIT$/, "");
+  const cands = new Set([fix(q), ...q.split(/\s+/).map(fix)].filter(x => x.length >= 7 && /\d/.test(x) && /^[A-Z0-9]+$/.test(x)));
+  try { for (const c of cands) for (const r of OH[await huella(c)] || []) out.add(r); } catch (e) {}
+  return out;
+}
+let cart = {}, cli = {n: "", c: "", t: ""};
+try { cart = JSON.parse(localStorage.getItem("dipase_pedido") || "{}") || {}; } catch (e) {}
+try { cli = Object.assign(cli, JSON.parse(localStorage.getItem("dipase_cliente") || "{}")); } catch (e) {}
+const save = () => { try { localStorage.setItem("dipase_pedido", JSON.stringify(cart)); localStorage.setItem("dipase_cliente", JSON.stringify(cli)); } catch (e) {} };
+
+const list = $("#list"), count = $("#count");
+
+const avail = it => it.l ? `<div class="av ll">Por llegar · ${esc(it.l)}</div>`
+  : it.s != null ? `<div class="av po">${it.s > 0 ? "Últimas " + it.s + " u." : "Agotado"}</div>`
+  : `<div class="av ok">Disponible</div>`;
+const price = it => CFG.precios ? `<div class="pr">${it.p > 0 ? money(it.p) : "Consultar"}<small>PVP</small></div>` : "";
+const stepper = (r, q) => `<div class="st"><button data-a="-" aria-label="Quitar uno" ${q ? "" : "disabled"}>−</button><input data-a="q" type="number" inputmode="numeric" min="0" value="${q || ""}" placeholder="0" aria-label="Cantidad ${esc(r)}"><button data-a="+" aria-label="Agregar uno">+</button></div>`;
+const warn = (it, q) => it.s != null && q > it.s ? `<div class="warn">Pides ${q} y quedan ${it.s}: DIPASE te confirma lo disponible.</div>` : "";
+
+const row = it => {
+  const q = cart[it.r] || 0;
+  const th = it.i ? `<img src="img/${encodeURIComponent(typeof it.i === "string" ? it.i : it.r)}.jpg" loading="lazy" alt="">` : `<svg><use href="#nut"/></svg>`;
+  const F = FIT[it.r], op = F && openFit.has(it.r);
+  const vt = F && toks.length ? vehToks(it) : [];
+  const hits = vt.length ? F.filter(l => isHit(it, l, vt)).length : 0;
+  const fb = F ? `<button class="fb" data-fit aria-expanded="${op}">Para qué carros · ${F.nm} ${F.nm === 1 ? "modelo" : "modelos"}${hits ? `<em>${hits} con tu búsqueda</em>` : ""}</button>` : "";
+  return `<li class="it${q ? " on" : ""}" data-r="${esc(it.r)}"><div class="th">${th}</div>
+  <div class="inf"><p class="d">${esc(it.d)}${it.n ? '<span class="nv">NUEVO</span>' : ""}</p><p class="a">${esc(it.a)}</p><div class="rf">${esc(it.r)} <span>· ${esc(it.m)}</span></div>${oemSet.has(it.r) ? '<div class="oh">Coincide con el número original que buscaste</div>' : ""}${fb}</div>
+  <div class="bt">${price(it)}${avail(it)}${stepper(it.r, q)}</div>${warn(it, q)}${op ? fitPanel(it) : ""}</li>`;
+};
+
+const fOK = it => st.f === "todo" || (st.f === "nuevo" && it.n) || (st.f === "llega" && it.l) || (st.f === "pocas" && it.s != null) || (st.f === "pedido" && cart[it.r]);
+
+async function apply() {
+  const seq = ++applySeq;
+  const hit = await oemHits(st.q);
+  if (seq !== applySeq) return;
+  oemSet = hit;
+  toks = norm(st.q).split(/\s+/).filter(Boolean);
+  const ok = it => (!st.m || it.m === st.m) && fOK(it);
+  view = DATA.filter(it => hit.has(it.r) && ok(it)).concat(DATA.filter(it => !hit.has(it.r) && ok(it) && matchItem(it)));
+  shown = 0; list.innerHTML = "";
+  if (!view.length) {
+    list.innerHTML = st.f === "pedido" && !st.q
+      ? `<li class="empty">Todavía no tienes repuestos en el pedido. Busca una pieza y usa <b>+</b> para agregarla.</li>`
+      : `<li class="empty">Nada coincide con <b>${esc(st.q || "este filtro")}</b>. Prueba con la pieza y el modelo, por ejemplo <b>bomba agua gol</b>, la referencia o el número original.</li>`;
+  }
+  count.textContent = view.length === DATA.length ? `${DATA.length} referencias` : `${view.length} de ${DATA.length} referencias`;
+  more();
+}
+function more() {
+  if (shown >= view.length) return;
+  list.insertAdjacentHTML("beforeend", view.slice(shown, shown + PAGE).map(row).join(""));
+  shown += PAGE;
+}
+const moreObs = new IntersectionObserver(es => { if (es[0].isIntersecting) more(); }, {rootMargin: "800px"});
+moreObs.observe($("#more"));
+
+function totals() {
+  let refs = 0, units = 0, sum = 0;
+  for (const r in cart) { const it = BY[r]; if (!it) continue; refs++; units += cart[r]; sum += cart[r] * it.p; }
+  return {refs, units, sum};
+}
+function updBar() {
+  const t = totals();
+  $("#obar").classList.toggle("show", t.refs > 0);
+  $("#otxt").innerHTML = `<b>${t.refs} ${t.refs === 1 ? "referencia" : "referencias"} · ${t.units} u.</b><span>${CFG.precios ? "Total PVP " + money(t.sum) : "Toca para revisar y enviar"}</span>`;
+  $("#cped").textContent = t.refs ? " " + t.refs : "";
+}
+function setQty(r, q) {
+  q = Math.max(0, Math.min(9999, parseInt(q, 10) || 0));
+  if (q) cart[r] = q; else delete cart[r];
+  save();
+  const li = list.querySelector(`li[data-r="${CSS.escape(r)}"]`);
+  if (li) li.outerHTML = row(BY[r]);
+  updBar();
+  if (!$("#sheet").classList.contains("hide")) renderSheet();
+}
+function onStep(e, root) {
+  const b = e.target.closest("[data-a]"); if (!b) return;
+  const li = b.closest("[data-r]"); const r = li.dataset.r; const q = cart[r] || 0;
+  if (b.dataset.a === "+") setQty(r, q + 1);
+  else if (b.dataset.a === "-") setQty(r, q - 1);
+}
+list.addEventListener("click", onStep);
+list.addEventListener("click", e => {
+  const go = e.target.closest("[data-go]");
+  if (go) { $("#q").value = go.dataset.go; $("#qx").classList.remove("hide"); st.q = go.dataset.go; apply(); logSearch(); window.scrollTo({top: 0}); return; }
+  const fb = e.target.closest("[data-fit]"); if (!fb) return;
+  const r = fb.closest("[data-r]").dataset.r;
+  if (openFit.has(r)) openFit.delete(r); else { openFit.add(r); track("aplicaciones", {r, q: st.q.trim()}); }
+  const li = fb.closest("li.it"); li.outerHTML = row(BY[r]);
+  const nb = list.querySelector(`li[data-r="${CSS.escape(r)}"] [data-fit]`); if (nb) nb.focus();
+});
+list.addEventListener("change", e => { if (e.target.dataset.a === "q") setQty(e.target.closest("[data-r]").dataset.r, e.target.value); });
+list.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.dataset.a === "q") e.target.blur(); });
+list.addEventListener("error", e => { if (e.target.tagName === "IMG") e.target.outerHTML = `<svg><use href="#nut"/></svg>`; }, true);
+
+let tq;
+$("#q").addEventListener("input", e => { clearTimeout(tq); $("#qx").classList.toggle("hide", !e.target.value); tq = setTimeout(() => { st.q = e.target.value; apply(); logSearch(); }, 140); });
+$("#qx").addEventListener("click", () => { $("#q").value = ""; st.q = ""; $("#qx").classList.add("hide"); apply(); $("#q").focus(); });
+$("#chips").addEventListener("click", e => {
+  const c = e.target.closest(".chip"); if (!c) return;
+  st.f = c.dataset.f;
+  for (const x of document.querySelectorAll(".chip")) x.setAttribute("aria-pressed", x === c);
+  apply();
+});
+$("#marca").addEventListener("change", e => { st.m = e.target.value; apply(); });
+
+/* ---- hoja del pedido ---- */
+function message() {
+  const t = totals(); const L = ["*Pedido DIPASE*"];
+  if (cli.n.trim()) L.push("Cliente: " + cli.n.trim());
+  if (cli.c.trim()) L.push("Ciudad: " + cli.c.trim());
+  L.push("");
+  for (const r in cart) {
+    const it = BY[r]; if (!it) continue;
+    L.push(`• ${cart[r]} x ${it.r} – ${it.d} (${it.m})` + (CFG.precios && it.p > 0 ? ` – ${money(it.p)} c/u` : ""));
+  }
+  L.push("", `Referencias: ${t.refs} · Unidades: ${t.units}`);
+  if (CFG.precios) L.push("Total PVP: " + money(t.sum));
+  if (cli.t.trim()) L.push("Nota: " + cli.t.trim());
+  return L.join("\n");
+}
+function syncSend() {
+  const txt = encodeURIComponent(message());
+  $("#send").href = "https://wa.me/" + (CFG.wa || "") + "?text=" + txt;
+  const notes = [];
+  if (!CFG.wa) notes.push("Prototipo: el número de DIPASE aún no está configurado, así que WhatsApp te pedirá elegir el chat.");
+  if (txt.length > 4000) notes.push("Pedido largo: si WhatsApp no muestra todo el texto, usa Copiar pedido y pégalo en el chat.");
+  $("#smsg").textContent = notes.join(" ");
+}
+function renderSheet() {
+  const rs = Object.keys(cart).filter(r => BY[r]);
+  if (!rs.length) { closeSheet(); return; }
+  $("#slist").innerHTML = rs.map(r => { const it = BY[r], q = cart[r];
+    return `<li data-r="${esc(r)}"><div><p class="d">${esc(it.d)}</p><div class="rf">${esc(r)} <span>· ${esc(it.m)}</span></div></div>${stepper(r, q)}<div class="sub">${CFG.precios ? money(q * it.p) : q + " u."}</div></li>`; }).join("");
+  const t = totals();
+  $("#tcnt").textContent = `${t.refs} ${t.refs === 1 ? "referencia" : "referencias"} · ${t.units} unidades`;
+  $("#ttot").textContent = CFG.precios ? money(t.sum) : "";
+  syncSend();
+}
+let lastFocus = null;
+function openSheet() {
+  lastFocus = document.activeElement;
+  $("#cn").value = cli.n; $("#cc").value = cli.c; $("#ct").value = cli.t;
+  $("#raw").classList.add("hide"); $("#cnerr").classList.add("hide"); resetClear();
+  $("#sheet").classList.remove("hide"); document.body.style.overflow = "hidden";
+  renderSheet(); $("#sclose").focus();
+}
+function closeSheet() {
+  $("#sheet").classList.add("hide"); document.body.style.overflow = "";
+  if (st.f === "pedido") apply();
+  if (lastFocus) lastFocus.focus();
+}
+$("#oopen").addEventListener("click", openSheet);
+$("#sclose").addEventListener("click", closeSheet);
+$("#sheet").addEventListener("click", e => { if (e.target.id === "sheet") closeSheet(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#sheet").classList.contains("hide")) closeSheet(); });
+$("#slist").addEventListener("click", onStep);
+$("#slist").addEventListener("change", e => { if (e.target.dataset.a === "q") setQty(e.target.closest("[data-r]").dataset.r, e.target.value); });
+for (const [id, k] of [["cn", "n"], ["cc", "c"], ["ct", "t"]])
+  $("#" + id).addEventListener("input", e => { cli[k] = e.target.value; save(); syncSend(); if (k === "n" && e.target.value.trim()) $("#cnerr").classList.add("hide"); });
+$("#send").addEventListener("click", e => {
+  if (!cli.n.trim()) { e.preventDefault(); $("#cnerr").classList.remove("hide"); $("#cn").focus(); return; }
+  syncSend();
+  const t = totals();
+  track("pedido", {r: Object.keys(cart).filter(r => BY[r]).map(r => cart[r] + "x" + r).join(" "), n: t.units});
+  setTimeout(() => { $("#smsg").textContent = "Se abrió WhatsApp con tu pedido. Revísalo allí y toca enviar."; }, 300);
+});
+$("#copy").addEventListener("click", () => {
+  const txt = message();
+  const fallback = () => { const ta = $("#raw"); ta.value = txt; ta.classList.remove("hide"); ta.focus(); ta.select(); $("#smsg").textContent = "Selecciona el texto y cópialo."; };
+  try { navigator.clipboard.writeText(txt).then(() => { $("#smsg").textContent = "Pedido copiado. Pégalo en el chat de WhatsApp con DIPASE."; }, fallback); } catch (e) { fallback(); }
+});
+let clearArmed = false;
+const resetClear = () => { clearArmed = false; $("#clear").textContent = "Vaciar pedido"; };
+$("#clear").addEventListener("click", () => {
+  if (!clearArmed) { clearArmed = true; $("#clear").textContent = "¿Seguro? Toca otra vez para vaciar"; return; }
+  cart = {}; save(); resetClear(); closeSheet(); apply(); updBar();
+});
+
+/* ---- acceso: los datos vienen cifrados; cada usuario abre la llave con su clave ---- */
+const enc = new TextEncoder(), dec = new TextDecoder();
+const b64d = x => Uint8Array.from(atob(x), c => c.charCodeAt(0));
+const b64e = u => btoa(String.fromCharCode(...u));
+const sha = async x => new Uint8Array(await crypto.subtle.digest("SHA-256", enc.encode(x)));
+const hexs = u => [...u].map(b => b.toString(16).padStart(2, "0")).join("");
+const normU = x => x.trim().toLowerCase(), normC = x => x.trim().toLowerCase().replace(/[\s-]/g, "");
+async function aesOpen(keyBytes, blob) {
+  const k = await crypto.subtle.importKey("raw", keyBytes, "AES-GCM", false, ["decrypt"]);
+  return new Uint8Array(await crypto.subtle.decrypt({name: "AES-GCM", iv: blob.slice(0, 12)}, k, blob.slice(12)));
+}
+const gunzip = async u => new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer());
+const puede = !!(window.crypto && crypto.subtle && window.DecompressionStream);
+let ACC = null, ENC = null;
+const bajar = Promise.all([fetch("acceso.json").then(r => r.json()), fetch("datos.json").then(r => r.json())])
+  .then(([a, d]) => { ACC = a; ENC = b64d(d.d); });
+async function abrir(u, dk) {
+  await bajar;
+  const w = ACC.u[hexs(await sha("dipase-u|" + u))];
+  if (!w) throw new Error("clave");
+  const info = JSON.parse(dec.decode(await aesOpen(dk, b64d(w))));
+  return [info.n, JSON.parse(dec.decode(await gunzip(await aesOpen(b64d(info.k), ENC))))];
+}
+async function derivar(u, clave) {
+  await bajar;
+  const base = await crypto.subtle.importKey("raw", enc.encode(normC(clave)), "PBKDF2", false, ["deriveBits"]);
+  return new Uint8Array(await crypto.subtle.deriveBits({name: "PBKDF2", salt: await sha("dipase-s|" + u), iterations: ACC.it, hash: "SHA-256"}, base, 256));
+}
+function entrar(u, nombre, data) {
+  USER = u;
+  const apl = data.apl;
+  DATA = data.cat; FIT = apl.l || {}; OH = apl.oh || {}; OSALT = apl.salt || ""; OIT = apl.it || 0;
+  for (const r in FIT) {
+    for (const l of FIT[r]) { l.f = apl.fm[l[0]]; l.w = norm([l.f, l[1], ...(l[8] || []), l[5], CAJA[l[5]] || "", l[6] ? "ac cac" : "", l[6] !== 1 ? "sac" : ""].join(" ")).split(/[\s,.()/-]+/).filter(Boolean)
+          .concat(l[4].flatMap(m => { const x = norm(m[0]); return [x, ...x.split(" ")]; })); }
+    FIT[r].nm = new Set(FIT[r].map(l => l.f)).size;
+  }
+  for (const it of DATA) {
+    it.h = norm([it.d, it.a, it.m, it.r].join(" "));
+    it.k = norm(comp(it.r));
+    it.ws = new Set(it.h.split(/[\s,.()/-]+/));
+    BY[it.r] = it;
+  }
+  for (const r in cart) if (!BY[r]) delete cart[r];
+  if (!cli.n && nombre) { cli.n = nombre; save(); }
+  const cnt = {}; for (const it of DATA) cnt[it.m] = (cnt[it.m] || 0) + 1;
+  $("#marca").insertAdjacentHTML("beforeend", Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a] || a.localeCompare(b)).map(m => `<option value="${esc(m)}">${esc(m)} (${cnt[m]})</option>`).join(""));
+  $("#sub").textContent = `Repuestos Grupo Volkswagen · ${DATA.length} referencias` + (CFG.generado ? ` · actualizado ${CFG.generado}` : "");
+  $("#whon").textContent = nombre || u; $("#who").classList.remove("hide");
+  $("#login").classList.add("hide"); document.body.classList.remove("locked");
+  apply(); updBar();
+}
+function pedirClave(msg) {
+  $("#sub").textContent = "Repuestos Grupo Volkswagen";
+  $("#login").classList.remove("hide"); $("#le").textContent = msg || "";
+  try { $("#lu").focus(); } catch (e) {}
+}
+$("#lf").addEventListener("submit", async e => {
+  e.preventDefault();
+  if (!puede) { $("#le").textContent = "Tu navegador no puede abrir el catálogo. Actualízalo o usa Chrome."; return; }
+  const u = normU($("#lu").value);
+  $("#le").textContent = ""; $("#lb").disabled = true; $("#lb").textContent = "Abriendo…";
+  try {
+    try { await bajar; } catch (err) { $("#le").textContent = "No se pudo descargar el catálogo. Revisa tu internet."; return; }
+    const dk = await derivar(u, $("#lc").value);
+    let r; try { r = await abrir(u, dk); } catch (err) { $("#le").textContent = "Usuario o clave incorrectos."; return; }
+    if ($("#lr").checked) try { localStorage.setItem("dipase_acceso", JSON.stringify({u, k: b64e(dk)})); } catch (err) {}
+    entrar(u, r[0], r[1]); track("ingreso", {});
+  } finally { $("#lb").disabled = false; $("#lb").textContent = "Entrar"; }
+});
+$("#out").addEventListener("click", () => {
+  try { localStorage.removeItem("dipase_acceso"); } catch (e) {}
+  location.reload();
+});
+(async () => {
+  if (!puede) { pedirClave("Tu navegador no puede abrir el catálogo. Actualízalo o usa Chrome."); return; }
+  let g = null; try { g = JSON.parse(localStorage.getItem("dipase_acceso") || "null"); } catch (e) {}
+  if (g) {
+    try { const [n, d] = await abrir(g.u, b64d(g.k)); entrar(g.u, n, d); track("ingreso", {}); return; }
+    catch (e) { try { localStorage.removeItem("dipase_acceso"); } catch (x) {} }
+  }
+  pedirClave();
+  bajar.catch(() => { $("#le").textContent = "No se pudo descargar el catálogo. Revisa tu internet."; });
+})();
+}
+</script>
+</body>
+</html>
